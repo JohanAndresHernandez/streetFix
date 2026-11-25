@@ -1,0 +1,121 @@
+<%- include ('partials/header') -%>
+
+<%- include ('partials/menu') -%>
+
+<main class="reportes-container">
+  <section class="reportes-card">
+    <div class="reportes-encabezado">
+      <p class="reportes-etiqueta">Nuevo reporte</p>
+      <h2>Describe el problema</h2>
+      <p>Las fotografías son importantes para ayudar a identificar el daño.</p>
+    </div>
+
+    <% if (locals.mensaje) { %>
+      <div class="reportes-mensaje reportes-mensaje--exito" role="status">
+        <%= mensaje %>
+      </div>
+    <% } %>
+
+    <% if (locals.errorReporte) { %>
+      <div class="reportes-mensaje reportes-mensaje--error" role="alert">
+        <%= errorReporte %>
+      </div>
+    <% } %>
+
+    <form action="/reportes" method="POST" enctype="multipart/form-data" class="reportes-formulario">
+      <div class="reportes-campo">
+        <label for="titulo">Título del reporte</label>
+        <input
+          type="text"
+          id="titulo"
+          name="titulo"
+          value="<%= locals.titulo || '' %>"
+          placeholder="Ej. Bache en la avenida principal"
+          maxlength="100"
+          required
+        />
+      </div>
+
+      <div class="reportes-grid">
+        <div class="reportes-campo">
+          <label for="categoria">Tipo de problema</label>
+          <select id="categoria" name="categoria" required>
+            <option value="" disabled <%= !locals.categoria ? "selected" : "" %>>
+              Selecciona una categoría
+            </option>
+            <% ["Bache", "Aceras y calles", "Alumbrado público", "Señales de tránsito", "Alcantarillado", "Otro"].forEach(function(opcion) { %>
+              <option value="<%= opcion %>" <%= locals.categoria === opcion ? "selected" : "" %>>
+                <%= opcion %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="reportes-campo">
+          <label for="ubicacion">Ubicación</label>
+          <input
+            type="text"
+            id="ubicacion"
+            name="ubicacion"
+            value="<%= locals.ubicacion || '' %>"
+            placeholder="Ej. Calle 8 con Carrera 15"
+            maxlength="180"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="reportes-campo">
+        <label for="descripcion">Descripción</label>
+        <textarea
+          id="descripcion"
+          name="descripcion"
+          rows="5"
+          placeholder="Explica dónde está el problema y qué daños observas..."
+          maxlength="1500"
+          required
+        ><%= locals.descripcion || '' %></textarea>
+      </div>
+
+      <div class="reportes-campo reportes-fotos">
+        <label for="fotos">Fotografías <span>(obligatorias)</span></label>
+        <input
+          type="file"
+          id="fotos"
+          name="fotos"
+          accept="image/*"
+          multiple
+          required
+        />
+        <p class="reportes-ayuda">Puedes subir hasta 5 imágenes de máximo 5 MB cada una.</p>
+        <div id="vista-previa-fotos" class="vista-previa-fotos" aria-live="polite"></div>
+      </div>
+
+      <button type="submit" class="reportes-enviar">Enviar reporte</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  const entradaFotos = document.getElementById("fotos");
+  const vistaPrevia = document.getElementById("vista-previa-fotos");
+
+  entradaFotos.addEventListener("change", () => {
+    vistaPrevia.innerHTML = "";
+
+    Array.from(entradaFotos.files).slice(0, 5).forEach((archivo) => {
+      if (!archivo.type.startsWith("image/")) return;
+
+      const lector = new FileReader();
+      lector.onload = (evento) => {
+        const imagen = document.createElement("img");
+        imagen.src = evento.target.result;
+        imagen.alt = "Vista previa de la fotografía";
+        vistaPrevia.appendChild(imagen);
+      };
+      lector.readAsDataURL(archivo);
+    });
+  });
+</script>
+
+<%- include ('partials/footer') -%>

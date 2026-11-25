@@ -1,0 +1,72 @@
+<%- include("partials/header") %>
+
+<main class="admin-container">
+  <section class="admin-panel">
+    <div class="admin-encabezado">
+      <div>
+        <p class="reportes-etiqueta">Panel administrativo</p>
+        <h2>Reportes recibidos</h2>
+      </div>
+
+      <form action="/logout" method="POST">
+        <button type="submit" class="admin-cerrar">Cerrar sesión</button>
+      </form>
+    </div>
+
+    <% if (locals.mensaje) { %>
+      <div class="reportes-mensaje reportes-mensaje--exito" role="status">
+        <%= mensaje %>
+      </div>
+    <% } %>
+
+    <% if (reportes.length === 0) { %>
+      <p class="admin-vacio">Todavía no hay reportes enviados.</p>
+    <% } else { %>
+      <div class="admin-lista">
+        <% reportes.forEach(function(reporte) { %>
+          <article class="admin-reporte">
+            <div class="admin-reporte-encabezado">
+              <div>
+                <h3><%= reporte.titulo %></h3>
+                <p><strong><%= reporte.categoria %></strong> - <%= reporte.ubicacion %></p>
+              </div>
+              <span class="admin-estado admin-estado--<%= reporte.estado.toLowerCase().replace(/\s+/g, '-') %>">
+                <%= reporte.estado %>
+              </span>
+            </div>
+
+            <p class="admin-descripcion"><%= reporte.descripcion %></p>
+
+            <% if (reporte.adjuntos && reporte.adjuntos.length > 0) { %>
+              <div class="admin-fotos">
+                <% reporte.adjuntos.forEach(function(adjunto) { %>
+                  <a href="<%= adjunto.ruta %>" target="_blank" rel="noopener">
+                    <img src="<%= adjunto.ruta %>" alt="<%= adjunto.nombre %>" />
+                  </a>
+                <% }); %>
+              </div>
+            <% } %>
+
+            <form
+              action="/admin/reportes/<%= reporte.id %>/estado"
+              method="POST"
+              class="admin-estado-form"
+            >
+              <label for="estado-<%= reporte.id %>">Cambiar estado</label>
+              <select id="estado-<%= reporte.id %>" name="estado">
+                <% ["Pendiente", "En revisión", "Resuelto"].forEach(function(estado) { %>
+                  <option value="<%= estado %>" <%= reporte.estado === estado ? "selected" : "" %>>
+                    <%= estado %>
+                  </option>
+                <% }); %>
+              </select>
+              <button type="submit">Actualizar</button>
+            </form>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<%- include("partials/footer") %>

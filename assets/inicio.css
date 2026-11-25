@@ -1,0 +1,651 @@
+:root {
+  --fondo: #f7f7f6;
+  --tinta: #1c1c1e;
+  --gris: #8a8a8e;
+  --boton: #444446;
+  --boton-hover: #2b2b2d;
+  --naranja: #f39c1f;
+  --azul: #1e90ff;
+  --error: #c0392b;
+  --alto-boton: 54px;
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: "Quicksand", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Contenedor general ---------- */
+.inicio {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.2rem;
+  padding: 3rem 1.5rem 5rem;
+  overflow: hidden;
+  background: radial-gradient(
+    55rem 38rem at 50% 38%,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  transition: gap 0.7s var(--suave);
+}
+
+.inicio.abierto {
+  gap: 1.4rem;
+}
+
+/* Cuando la página carga ya abierta (/login) no se anima */
+.sin-anim,
+.sin-anim * {
+  transition: none !important;
+}
+
+.inicio__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.09) 1px, transparent 1.6px)
+    0 0 / 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+  pointer-events: none;
+}
+
+/* Luces de color: aparecen solo con el login abierto */
+.inicio__blobs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.inicio.abierto .inicio__blobs {
+  opacity: 1;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: flotar 9s ease-in-out infinite alternate;
+}
+
+.blob--naranja {
+  width: 300px;
+  height: 300px;
+  background: var(--naranja);
+  opacity: 0.45;
+  left: calc(50% - 340px);
+  top: 46%;
+}
+
+.blob--gris {
+  width: 340px;
+  height: 340px;
+  background: #5d6070;
+  opacity: 0.35;
+  left: calc(50% + 10px);
+  top: 20%;
+  animation-delay: -3s;
+}
+
+.blob--cielo {
+  width: 230px;
+  height: 230px;
+  background: #7fb8ff;
+  opacity: 0.4;
+  left: calc(50% - 80px);
+  top: 66%;
+  animation-delay: -6s;
+}
+
+@keyframes flotar {
+  to {
+    transform: translate(24px, -18px) scale(1.08);
+  }
+}
+
+.hero,
+.acciones,
+.pie {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Logo y marca ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  width: clamp(150px, 16vw, 210px);
+  height: auto;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.18));
+  transition: width 0.7s var(--suave);
+}
+
+/* Con el login abierto: el logo se achica y sube */
+.inicio.abierto .logo {
+  width: 96px;
+}
+
+.logo__linea {
+  animation: avanzar 1.6s linear infinite;
+}
+
+@keyframes avanzar {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+/* Nombre + lema: se pliegan al abrir */
+.hero__texto {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.7s var(--suave), opacity 0.4s ease;
+}
+
+.hero__texto-int {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.inicio.abierto .hero__texto {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.marca {
+  margin: 1.4rem 0 0.4rem;
+  font-family: "Gaegu", cursive;
+  font-weight: 700;
+  font-size: clamp(2.8rem, 4.5vw, 3.8rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.lema {
+  margin: 0;
+  max-width: 26rem;
+  color: var(--gris);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ---------- Acciones ---------- */
+.acciones {
+  width: min(100%, 400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.inicio.abierto .acciones {
+  gap: 0.9rem;
+}
+
+/* ---------- Tarjeta (botón que se vuelve glass) ---------- */
+.tarjeta {
+  position: relative;
+  width: min(100%, 340px);
+  height: var(--alto-boton);
+  border-radius: 27px;
+  overflow: hidden;
+  background: var(--boton);
+  color: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: width 0.7s var(--suave), height 0.7s var(--suave),
+    border-radius 0.7s var(--suave), background-color 0.6s ease,
+    box-shadow 0.7s ease, border-color 0.6s ease,
+    backdrop-filter 0.7s ease, -webkit-backdrop-filter 0.7s ease,
+    color 0.4s ease, transform 0.18s ease;
+}
+
+.inicio:not(.abierto) .tarjeta:hover {
+  background: var(--boton-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+}
+
+.inicio.abierto .tarjeta {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border-radius: 32px;
+  color: var(--tinta);
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* El botón ("Iniciar sesión") */
+.disparador {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.05rem "Quicksand", system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.disparador__flecha {
+  margin-left: -1.4rem;
+  opacity: 0;
+  color: var(--naranja);
+  transition: margin 0.18s ease, opacity 0.18s ease;
+}
+
+.tarjeta:hover .disparador__flecha {
+  margin-left: 0;
+  opacity: 1;
+}
+
+.inicio.abierto .disparador {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Contenido del formulario (ancho fijo para que no "salte" al animar) */
+.tarjeta__contenido {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(400px, calc(100vw - 3rem));
+  padding: 2rem 2rem 1.6rem;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.inicio.abierto .tarjeta__contenido {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto;
+  transform: none;
+  opacity: 1;
+  transition: opacity 0.5s ease 0.3s;
+}
+
+.tarjeta__titulo {
+  margin: 0 0 0.2rem;
+  text-align: center;
+  font-family: "Gaegu", cursive;
+  font-weight: 700;
+  font-size: 2.3rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.cerrar:hover {
+  background: rgba(0, 0, 0, 0.13);
+  transform: rotate(90deg);
+}
+
+/* ---------- Campos ---------- */
+.campo {
+  position: relative;
+  margin-bottom: 1.3rem;
+}
+
+.campo input {
+  width: 100%;
+  padding: 1.2rem 2.4rem 0.45rem 0;
+  border: 0;
+  border-bottom: 1.5px solid rgba(28, 28, 30, 0.7);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tinta);
+  font: 500 1rem "Quicksand", system-ui, sans-serif;
+  outline: none;
+}
+
+.campo label {
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  color: var(--gris);
+  font-size: 1rem;
+  pointer-events: none;
+  transition: top 0.18s ease, font-size 0.18s ease, color 0.18s ease;
+}
+
+/* La etiqueta sube cuando hay foco o texto */
+.campo input:focus + label,
+.campo input:not(:placeholder-shown) + label,
+.campo input:-webkit-autofill + label {
+  top: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.campo input:focus + label {
+  color: #d9820b;
+}
+
+/* Barra naranja que crece al enfocar */
+.campo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--naranja);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--suave);
+}
+
+.campo:focus-within::after {
+  transform: scaleX(1);
+}
+
+/* Evita el fondo amarillo/azul del autocompletado */
+.campo input:-webkit-autofill {
+  -webkit-text-fill-color: var(--tinta);
+  transition: background-color 99999s ease-in-out 0s;
+}
+
+.ver-pass {
+  position: absolute;
+  right: 0;
+  bottom: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ver-pass:hover {
+  color: var(--tinta);
+}
+
+.ver-pass .ojo-tachado {
+  display: none;
+}
+
+.ver-pass[aria-pressed="true"] .ojo {
+  display: none;
+}
+
+.ver-pass[aria-pressed="true"] .ojo-tachado {
+  display: block;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(192, 57, 43, 0.1);
+  color: var(--error);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.exito {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(39, 129, 68, 0.12);
+  color: #216e39;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.btn-entrar {
+  width: 100%;
+  height: 52px;
+  margin-top: 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--boton);
+  color: #fff;
+  font: 700 1.05rem "Quicksand", system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn-entrar:hover {
+  background: var(--boton-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+}
+
+.btn-entrar:active {
+  transform: translateY(0);
+}
+
+.olvido {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--tinta);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.olvido:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Foco visible (teclado) */
+.disparador:focus-visible,
+.btn-entrar:focus-visible,
+.cerrar:focus-visible,
+.ver-pass:focus-visible,
+.olvido:focus-visible,
+.registro a:focus-visible,
+.switch:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 3px;
+}
+
+/* ---------- Registro e idioma ---------- */
+.registro {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.registro a {
+  color: var(--azul);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.registro a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.idioma {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+}
+
+.idioma__op {
+  color: var(--gris);
+  font-weight: 500;
+  transition: color 0.18s ease;
+}
+
+.idioma__op.activo {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #333335;
+  cursor: pointer;
+}
+
+.switch__perilla {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.switch[aria-checked="true"] .switch__perilla {
+  transform: translateX(20px);
+}
+
+/* ---------- Pie ---------- */
+.pie {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--gris);
+  font-size: 0.8rem;
+}
+
+/* ---------- Animación de entrada ---------- */
+/* "backwards" (no "both") para no dejar un estado fijo que rompa el blur */
+.hero,
+.acciones {
+  animation: subir 0.6s ease backwards;
+}
+
+.acciones {
+  animation-delay: 0.12s;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .acciones,
+  .logo__linea,
+  .blob {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
+
+@media (max-height: 700px) {
+  .inicio {
+    gap: 2rem;
+    padding-top: 2rem;
+  }
+  .inicio.abierto {
+    gap: 1rem;
+  }
+}
+/* ---------- Registro / cambio entre modos ---------- */
+
+/* Asegura que el atributo "hidden" siempre oculte */
+[hidden] {
+  display: none !important;
+}
+
+.subtitulo {
+  margin: 0 0 1.5rem;
+  text-align: center;
+  color: var(--gris);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Al cambiar de login a registro, el contenido se desvanece y reaparece */
+.formularios {
+  transition: opacity 0.22s ease;
+}
+
+.formularios.saliendo {
+  opacity: 0;
+}

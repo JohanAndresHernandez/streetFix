@@ -1,0 +1,61 @@
+<%- include("partials/header") %>
+
+<main class="auth-container">
+  <section class="auth-card">
+    <h2>Crear cuenta</h2>
+    <p class="auth-description">Únete a la comunidad StreetFix</p>
+
+    <% if (locals.errorRegistro) { %>
+      <div class="auth-error" role="alert"><%= errorRegistro %></div>
+    <% } %>
+
+    <form action="/register" method="POST">
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre completo</label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          class="form-control"
+          value="<%= locals.nombre || '' %>"
+          autocomplete="name"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          value="<%= locals.email || '' %>"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="contrasena" class="form-label">Contraseña (mínimo 6 caracteres)</label>
+        <input
+          type="password"
+          id="contrasena"
+          name="contrasena"
+          class="form-control"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+    </form>
+
+    <p class="auth-link">
+      ¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>
+    </p>
+  </section>
+</main>
+
+<%- include("partials/footer") %>

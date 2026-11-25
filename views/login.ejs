@@ -1,0 +1,48 @@
+<%- include("partials/header") %>
+
+<main class="auth-container">
+  <section class="auth-card">
+    <h2>Iniciar sesión</h2>
+    <p class="auth-description">Bienvenido de vuelta a StreetFix</p>
+
+    <% if (locals.mensaje) { %>
+      <div class="auth-success" role="status"><%= mensaje %></div>
+    <% } %>
+    <% if (locals.errorLogin) { %>
+      <div class="auth-error" role="alert"><%= errorLogin %></div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <div class="mb-3">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          value="<%= locals.email || '' %>"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="contrasena" class="form-label">Contraseña</label>
+        <input
+          type="password"
+          id="contrasena"
+          name="contrasena"
+          class="form-control"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+    </form>
+
+    <p class="auth-link">Acceso exclusivo para administradores</p>
+  </section>
+</main>
+
+<%- include("partials/footer") %>

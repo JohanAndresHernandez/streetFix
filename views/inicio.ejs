@@ -1,0 +1,194 @@
+<% const modo = locals.modo || "inicio"; %>
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StreetFix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/inicio.css" />
+  </head>
+
+  <body>
+    <main class="inicio <%= modo !== 'inicio' ? 'abierto' : '' %>">
+      <div class="inicio__fondo" aria-hidden="true"></div>
+      <div class="inicio__blobs" aria-hidden="true">
+        <span class="blob blob--naranja"></span>
+        <span class="blob blob--gris"></span>
+        <span class="blob blob--cielo"></span>
+      </div>
+
+      <section class="hero">
+        <svg
+          class="logo"
+          viewBox="0 0 200 210"
+          role="img"
+          aria-label="Logo de StreetFix"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <clipPath id="rombo">
+              <rect
+                x="40"
+                y="40"
+                width="120"
+                height="120"
+                rx="22"
+                transform="rotate(45 100 100)"
+              />
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#rombo)">
+            <rect width="200" height="200" fill="#464649" />
+            <rect x="100" width="100" height="200" fill="#6d6d72" />
+            <polygon points="98.6,26 54,176 62,176" fill="#fff" />
+            <polygon points="99.4,26 80,176 86,176" fill="#fff" />
+            <polygon points="100.6,26 114,176 120,176" fill="#fff" />
+            <polygon points="101.4,26 138,176 146,176" fill="#fff" />
+          </g>
+
+          <line
+            class="logo__linea"
+            x1="100"
+            y1="24"
+            x2="100"
+            y2="196"
+            stroke="#f39c1f"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-dasharray="10 8"
+          />
+        </svg>
+
+        <div class="hero__texto">
+          <div class="hero__texto-int">
+            <h1 class="marca">streetFix</h1>
+            <p class="lema">Reporta y repara los problemas de tu calle.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="acciones">
+        <div class="tarjeta">
+          <a class="disparador" href="/login">Iniciar sesión</a>
+
+          <% if (modo === "login") { %>
+            <div class="tarjeta__contenido">
+              <h2 class="tarjeta__titulo">Iniciar sesión</h2>
+              <p class="subtitulo">Bienvenido de vuelta</p>
+
+              <% if (locals.mensaje) { %>
+                <p class="exito" role="status"><%= mensaje %></p>
+              <% } %>
+              <% if (locals.errorLogin) { %>
+                <p class="aviso" role="alert"><%= errorLogin %></p>
+              <% } %>
+
+              <form action="/login" method="POST">
+                <div class="campo">
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder=" "
+                    autocomplete="email"
+                    value="<%= locals.email || '' %>"
+                    required
+                  />
+                  <label for="email">Correo electrónico</label>
+                </div>
+
+                <div class="campo">
+                  <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder=" "
+                    autocomplete="current-password"
+                    required
+                  />
+                  <label for="contrasena">Contraseña</label>
+                </div>
+
+                <button type="submit" class="btn-entrar">Iniciar sesión</button>
+              </form>
+            </div>
+          <% } else if (modo === "registro") { %>
+            <div class="tarjeta__contenido">
+              <h2 class="tarjeta__titulo">Crear cuenta</h2>
+              <p class="subtitulo">Únete a StreetFix</p>
+
+              <% if (locals.errorRegistro) { %>
+                <p class="aviso" role="alert"><%= errorRegistro %></p>
+              <% } %>
+
+              <form action="/register" method="POST">
+                <div class="campo">
+                  <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    placeholder=" "
+                    autocomplete="name"
+                    value="<%= locals.nombre || '' %>"
+                    required
+                  />
+                  <label for="nombre">Nombre completo</label>
+                </div>
+
+                <div class="campo">
+                  <input
+                    type="email"
+                    id="regEmail"
+                    name="email"
+                    placeholder=" "
+                    autocomplete="email"
+                    value="<%= locals.email || '' %>"
+                    required
+                  />
+                  <label for="regEmail">Correo electrónico</label>
+                </div>
+
+                <div class="campo">
+                  <input
+                    type="password"
+                    id="regContrasena"
+                    name="contrasena"
+                    placeholder=" "
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                  />
+                  <label for="regContrasena">Contraseña (mínimo 6 caracteres)</label>
+                </div>
+
+                <button type="submit" class="btn-entrar">Crear cuenta</button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (modo === "inicio") { %>
+          <% if (locals.mensaje) { %>
+            <p class="exito" role="status"><%= mensaje %></p>
+          <% } %>
+        <% } else if (modo === "login") { %>
+          <p class="registro"><a href="/">Volver al inicio</a></p>
+        <% } else { %>
+          <p class="registro">¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
+          <p class="registro"><a href="/">Volver al inicio</a></p>
+        <% } %>
+      </section>
+
+      <footer class="pie">
+        &copy; 2026 StreetFix. Todos los derechos reservados.
+      </footer>
+    </main>
+  </body>
+</html>
