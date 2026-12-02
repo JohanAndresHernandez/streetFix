@@ -188,13 +188,33 @@ function requiereAdministrador(req, res, next) {
 
 app.get("/admin/reportes", requiereAdministrador, async (req, res) => {
   try {
-    const reportes = await Reporte.find().sort({ createdAt: -1 });
+    const archivados = req.query.vista === "archivados";
+    const estadosArchivados = ["Resuelto", "Rechazado"];
+    const filtro = archivados
+      ? { estado: { $in: estadosArchivados } }
+      : { estado: { $nin: estadosArchivados } };
+    const [reportes, cantidadActivos, cantidadArchivados] = await Promise.all([
+      Reporte.find(filtro).sort({ createdAt: -1 }),
+      Reporte.countDocuments({ estado: { $nin: estadosArchivados } }),
+      Reporte.countDocuments({ estado: { $in: estadosArchivados } }),
+    ]);
+
     res.render("admin-reportes", {
       administrador: req.session.administrador,
       reportes,
+      archivados,
+      cantidadActivos,
+      cantidadArchivados,
+      mensajeError: req.query.limpieza === "fallida",
       mensaje:
         req.query.exito === "1"
-          ? "El estado del reporte fue actualizado."
+          ? "El reporte se actualizó correctamente."
+          : req.query.nota === "1"
+          ? "La nota de seguimiento fue agregada."
+          : req.query.eliminado === "1"
+          ? "El caso y sus fotografías se eliminaron correctamente."
+          : req.query.limpieza === "fallida"
+          ? "El caso se eliminó, pero algunas fotografías no se pudieron borrar. Revisa el registro del servidor."
           : null,
     });
   } catch (error) {
@@ -204,21 +224,135 @@ app.get("/admin/reportes", requiereAdministrador, async (req, res) => {
 });
 
 app.post("/admin/reportes/:id/estado", requiereAdministrador, async (req, res) => {
-  const estadosPermitidos = ["Pendiente", "En revisión", "Resuelto"];
+  const estadosPermitidos = ["Pendiente", "En revisión", "Resuelto", "Rechazado"];
   const estado = req.body.estado;
+  const nota =
+    typeof req.body.nota === "string" ? req.body.nota.trim() : "";
 
   if (!estadosPermitidos.includes(estado)) {
     return res.status(400).send("Estado no válido.");
   }
 
+  if (nota.length > 1000) {
+    return res.status(400).send("La nota no puede superar los 1000 caracteres.");
+  }
+
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).send("No se encontró el reporte.");
+  }
+
   try {
-    await Reporte.findByIdAndUpdate(req.params.id, { estado });
-    res.redirect(303, "/admin/reportes?exito=1");
+    const reporte = await Reporte.findById(req.params.id);
+    if (!reporte) {
+      return res.status(404).send("No se encontró el reporte.");
+    }
+
+    const estadoAnterior = reporte.estado;
+    reporte.estado = estado;
+    if (nota || estadoAnterior !== estado) {
+      reporte.seguimientos.push({
+        texto: nota || `Estado actualizado a: ${estado}.`,
+        autor: req.session.administrador.nombre,
+        estado,
+      });
+    }
+
+    await reporte.save();
+    const vista = ["Resuelto", "Rechazado"].includes(estado)
+      ? "archivados"
+      : "activos";
+    res.redirect(303, `/admin/reportes?vista=${vista}&exito=1`);
   } catch (error) {
     console.error("Error al actualizar el reporte:", error);
     res.status(500).send("No se pudo actualizar el reporte.");
   }
 });
+
+app.post(
+  "/admin/reportes/:id/seguimiento",
+  requiereAdministrador,
+  async (req, res) => {
+    const nota =
+      typeof req.body.nota === "string" ? req.body.nota.trim() : "";
+
+    if (!nota || nota.length > 1000) {
+      return res
+        .status(400)
+        .send("La nota debe tener entre 1 y 1000 caracteres.");
+    }
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).send("No se encontró el reporte.");
+    }
+
+    try {
+      const reporte = await Reporte.findById(req.params.id);
+      if (!reporte) {
+        return res.status(404).send("No se encontró el reporte.");
+      }
+
+      reporte.seguimientos.push({
+        texto: nota,
+        autor: req.session.administrador.nombre,
+        estado: reporte.estado,
+      });
+      await reporte.save();
+
+      const vista = ["Resuelto", "Rechazado"].includes(reporte.estado)
+        ? "archivados"
+        : "activos";
+      res.redirect(303, `/admin/reportes?vista=${vista}&nota=1`);
+    } catch (error) {
+      console.error("Error al agregar seguimiento al reporte:", error);
+      res.status(500).send("No se pudo agregar la nota de seguimiento.");
+    }
+  }
+);
+
+app.post(
+  "/admin/reportes/:id/eliminar",
+  requiereAdministrador,
+  async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).send("No se encontró el reporte.");
+    }
+
+    try {
+      const reporte = await Reporte.findById(req.params.id);
+      if (!reporte) {
+        return res.status(404).send("No se encontró el reporte.");
+      }
+
+      await reporte.deleteOne();
+
+      let falloLimpieza = false;
+      for (const adjunto of reporte.adjuntos) {
+        const rutaArchivo = obtenerRutaAdjuntoLocal(adjunto.ruta);
+        if (!rutaArchivo) {
+          console.error("No se eliminó un adjunto con una ruta no permitida.");
+          falloLimpieza = true;
+          continue;
+        }
+
+        try {
+          await fs.promises.unlink(rutaArchivo);
+        } catch (error) {
+          if (error.code !== "ENOENT") {
+            console.error("No se pudo eliminar una fotografía del reporte:", error);
+            falloLimpieza = true;
+          }
+        }
+      }
+
+      const vista = req.body.vista === "archivados" ? "archivados" : "activos";
+      const resultado = falloLimpieza ? "limpieza=fallida" : "eliminado=1";
+      res.redirect(303, `/admin/reportes?vista=${vista}&${resultado}`);
+    } catch (error) {
+      console.error("Error al eliminar el reporte:", error);
+      res.status(500).send("No se pudo eliminar el reporte.");
+    }
+  }
+);
 
 app.post("/logout", requiereAdministrador, (req, res) => {
   req.session.destroy(() => {
@@ -290,6 +424,22 @@ function eliminarFotos(fotos) {
   for (const foto of fotos) {
     fs.unlink(foto.path, () => {});
   }
+}
+
+function obtenerRutaAdjuntoLocal(ruta) {
+  const prefijoUploads = "/assets/uploads/";
+  if (typeof ruta !== "string" || !ruta.startsWith(prefijoUploads)) {
+    return null;
+  }
+
+  const nombreArchivo = ruta.slice(prefijoUploads.length);
+  if (!nombreArchivo || path.basename(nombreArchivo) !== nombreArchivo) {
+    return null;
+  }
+
+  const directorioUploads = path.resolve(carpetaUploads);
+  const rutaArchivo = path.resolve(directorioUploads, nombreArchivo);
+  return path.dirname(rutaArchivo) === directorioUploads ? rutaArchivo : null;
 }
 
 async function crearAdministradorInicial() {

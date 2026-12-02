@@ -9,6 +9,16 @@ const adjuntoSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const seguimientoSchema = new mongoose.Schema(
+  {
+    texto: { type: String, required: true, trim: true, maxlength: 1000 },
+    autor: { type: String, required: true, trim: true },
+    estado: { type: String, required: true },
+    fecha: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const reporteSchema = new mongoose.Schema(
   {
     titulo: { type: String, required: true, trim: true },
@@ -16,9 +26,10 @@ const reporteSchema = new mongoose.Schema(
     ubicacion: { type: String, required: true, trim: true },
     descripcion: { type: String, required: true, trim: true },
     adjuntos: { type: [adjuntoSchema], required: true },
+    seguimientos: { type: [seguimientoSchema], default: [] },
     estado: {
       type: String,
-      enum: ["Pendiente", "En revisión", "Resuelto"],
+      enum: ["Pendiente", "En revisión", "Resuelto", "Rechazado"],
       default: "Pendiente",
     },
   },

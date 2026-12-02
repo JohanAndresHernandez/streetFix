@@ -1,26 +1,164 @@
 <%- include("partials/header") %>
 
-<%- include ('partials/menu') -%>
+<%- include("partials/menu") %>
 
-<main class="principal-container">
-  <section class="bienvenida-card">
-    <div class="bienvenida-icono" aria-hidden="true">
-      <span></span>
+<main class="principal-page">
+  <section class="principal-hero" aria-labelledby="principal-titulo">
+    <div class="principal-hero__contenido">
+      <p class="principal-eyebrow">
+        <span class="principal-eyebrow__punto" aria-hidden="true"></span>
+        Una ciudad mejor empieza en tu calle
+      </p>
+      <h2 id="principal-titulo">
+        Hagamos que nuestras calles
+        <span>estén mejor cuidadas.</span>
+      </h2>
+      <p class="principal-hero__texto">
+        StreetFix conecta a la comunidad con una forma sencilla de reportar
+        problemas de infraestructura y ayudar a que cada incidencia reciba
+        atención.
+      </p>
+      <div class="principal-hero__acciones">
+        <a href="/reportes" class="principal-cta">
+          Reportar un problema
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="#proyecto" class="principal-enlace">Conoce el proyecto</a>
+      </div>
+      <p class="principal-hero__nota">Tu comunidad también puede ser parte del cambio.</p>
     </div>
 
-    <p class="bienvenida-etiqueta">Bienvenido a</p>
-    <h2>StreetFix</h2>
+    <div class="principal-visual" role="img" aria-label="Ilustración de una calle y un reporte vecinal">
+      <div class="principal-visual__halo"></div>
+      <div class="principal-calle" aria-hidden="true">
+        <div class="principal-calle__via"></div>
+        <div class="principal-calle__linea"></div>
+        <span class="principal-arbol principal-arbol--uno"></span>
+        <span class="principal-arbol principal-arbol--dos"></span>
+        <span class="principal-edificio principal-edificio--uno"></span>
+        <span class="principal-edificio principal-edificio--dos"></span>
+        <span class="principal-pin"><span></span></span>
+      </div>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
+      <div class="principal-reporte">
+        <span class="principal-reporte__icono" aria-hidden="true">!</span>
+        <div>
+          <p class="principal-reporte__etiqueta">REPORTE VECINAL</p>
+          <p class="principal-reporte__titulo">Un problema, una solución</p>
+          <p class="principal-reporte__estado">
+            <span aria-hidden="true"></span>
+            Información lista para compartir
+          </p>
+        </div>
+      </div>
+      <p class="principal-visual__pie">Observa · Reporta · Mejora</p>
+    </div>
+  </section>
 
-    <p class="bienvenida-descripcion">
-      StreetFix es una plataforma para reportar problemas de infraestructura
-      en las calles, como baches, daños en las aceras, alumbrado público,
-      señales de tránsito y otros inconvenientes que afecten a la comunidad.
-    </p>
+  <section class="principal-proyecto" id="proyecto" aria-labelledby="proyecto-titulo">
+    <div class="principal-seccion-titulo">
+      <p class="principal-etiqueta">¿Por qué existe StreetFix?</p>
+      <h2 id="proyecto-titulo">Pequeños reportes pueden impulsar grandes cambios.</h2>
+      <p>
+        Un espacio público en buenas condiciones se construye escuchando a
+        quienes lo viven todos los días.
+      </p>
+    </div>
 
-    <a href="/reportes" class="btn btn-primary bienvenida-boton">
-      Reportar un problema
+    <div class="principal-tarjetas">
+      <article class="principal-tarjeta principal-tarjeta--problema">
+        <span class="principal-tarjeta__numero">01</span>
+        <div class="principal-tarjeta__icono" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 7 43 40H5L24 7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M24 18v10m0 6h.02" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>El problema</h3>
+        <p>
+          Baches, aceras dañadas, falta de alumbrado y otras fallas afectan la
+          seguridad y la movilidad. A veces, reportarlas resulta difícil y la
+          información queda dispersa.
+        </p>
+      </article>
+
+      <article class="principal-tarjeta principal-tarjeta--solucion">
+        <span class="principal-tarjeta__numero">02</span>
+        <div class="principal-tarjeta__icono" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M8 11h32v23H23l-9 7v-7H8V11Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M16 19h16m-16 7h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>La solución</h3>
+        <p>
+          StreetFix ofrece un lugar para describir la incidencia, indicar dónde
+          ocurre y adjuntar fotografías. Así, la información llega organizada
+          para que el equipo pueda revisarla y actualizar su estado.
+        </p>
+      </article>
+
+      <article class="principal-tarjeta principal-tarjeta--vision">
+        <span class="principal-tarjeta__numero">03</span>
+        <div class="principal-tarjeta__icono" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M5 24s7-12 19-12 19 12 19 12-7 12-19 12S5 24 5 24Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="5" stroke="currentColor" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <h3>Nuestra visión</h3>
+        <p>
+          Ser un puente confiable entre la comunidad y el cuidado del espacio
+          público, para construir barrios más seguros, accesibles y agradables
+          para todas las personas.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="principal-ods" aria-labelledby="ods-titulo">
+    <div class="principal-ods__numero" aria-hidden="true">
+      <span>ODS</span>
+      <strong>11</strong>
+    </div>
+    <div class="principal-ods__contenido">
+      <p class="principal-etiqueta">Un compromiso con el desarrollo sostenible</p>
+      <h2 id="ods-titulo">Ciudades y comunidades sostenibles</h2>
+      <p>
+        StreetFix se alinea con el ODS 11 de las Naciones Unidas: contribuir a
+        comunidades inclusivas, seguras, resilientes y sostenibles empieza
+        también por atender y cuidar los espacios que compartimos.
+      </p>
+    </div>
+    <span class="principal-ods__detalle" aria-hidden="true">11</span>
+  </section>
+
+  <section class="principal-pasos" aria-labelledby="pasos-titulo">
+    <div class="principal-seccion-titulo">
+      <p class="principal-etiqueta">Participar es sencillo</p>
+      <h2 id="pasos-titulo">Una calle mejor empieza con un reporte.</h2>
+    </div>
+    <ol class="principal-pasos__lista">
+      <li><span>1</span><strong>Identifica</strong><p>Encuentra algo en tu calle que necesita atención.</p></li>
+      <li><span>2</span><strong>Cuéntanos</strong><p>Describe el problema, su ubicación y agrega una foto.</p></li>
+      <li><span>3</span><strong>Contribuye</strong><p>Ayuda a que la comunidad haga visible lo que importa.</p></li>
+    </ol>
+  </section>
+
+  <section class="principal-cierre" aria-labelledby="cierre-titulo">
+    <div>
+      <p class="principal-etiqueta">La ciudad también es nuestra</p>
+      <h2 id="cierre-titulo">¿Ves algo que necesita mejorar?</h2>
+      <p>Tu reporte puede ser el primer paso para lograrlo.</p>
+    </div>
+    <a href="/reportes" class="principal-cta principal-cta--claro">
+      Haz tu reporte
+      <span aria-hidden="true">→</span>
     </a>
   </section>
 </main>
 
-<%- include ('partials/footer') -%>
+<%- include("partials/footer") %>

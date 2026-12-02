@@ -1,5 +1,20 @@
 <%- include("partials/header") %>
 
+<%
+  const reportesVisibles = Array.isArray(locals.reportes) ? locals.reportes : [];
+  const vistaArchivados = locals.archivados === true;
+  const cantidadActivos = Number.isInteger(locals.cantidadActivos)
+    ? locals.cantidadActivos
+    : reportesVisibles.filter(function(reporte) {
+        return !["Resuelto", "Rechazado"].includes(reporte.estado);
+      }).length;
+  const cantidadArchivados = Number.isInteger(locals.cantidadArchivados)
+    ? locals.cantidadArchivados
+    : reportesVisibles.filter(function(reporte) {
+        return ["Resuelto", "Rechazado"].includes(reporte.estado);
+      }).length;
+%>
+
 <main class="admin-container">
   <section class="admin-panel">
     <div class="admin-encabezado">
@@ -14,16 +29,27 @@
     </div>
 
     <% if (locals.mensaje) { %>
-      <div class="reportes-mensaje reportes-mensaje--exito" role="status">
+      <div class="reportes-mensaje <%= locals.mensajeError ? 'reportes-mensaje--error' : 'reportes-mensaje--exito' %>" role="status">
         <%= mensaje %>
       </div>
     <% } %>
 
-    <% if (reportes.length === 0) { %>
-      <p class="admin-vacio">Todavía no hay reportes enviados.</p>
+    <nav class="admin-vistas" aria-label="Vistas de reportes">
+      <a href="/admin/reportes" class="<%= vistaArchivados ? '' : 'admin-vista--activa' %>">
+        Casos activos <span><%= cantidadActivos %></span>
+      </a>
+      <a href="/admin/reportes?vista=archivados" class="<%= vistaArchivados ? 'admin-vista--activa' : '' %>">
+        Archivados <span><%= cantidadArchivados %></span>
+      </a>
+    </nav>
+
+    <% if (reportesVisibles.length === 0) { %>
+      <p class="admin-vacio">
+        <%= vistaArchivados ? "Todavía no hay casos resueltos o rechazados." : "Todavía no hay casos activos." %>
+      </p>
     <% } else { %>
       <div class="admin-lista">
-        <% reportes.forEach(function(reporte) { %>
+        <% reportesVisibles.forEach(function(reporte) { %>
           <article class="admin-reporte">
             <div class="admin-reporte-encabezado">
               <div>
@@ -54,13 +80,72 @@
             >
               <label for="estado-<%= reporte.id %>">Cambiar estado</label>
               <select id="estado-<%= reporte.id %>" name="estado">
-                <% ["Pendiente", "En revisión", "Resuelto"].forEach(function(estado) { %>
+                <% ["Pendiente", "En revisión", "Resuelto", "Rechazado"].forEach(function(estado) { %>
                   <option value="<%= estado %>" <%= reporte.estado === estado ? "selected" : "" %>>
                     <%= estado %>
                   </option>
                 <% }); %>
               </select>
+              <label class="admin-nota-etiqueta" for="nota-estado-<%= reporte.id %>">
+                Nota para este cambio (opcional)
+              </label>
+              <textarea
+                id="nota-estado-<%= reporte.id %>"
+                name="nota"
+                maxlength="1000"
+                rows="2"
+                placeholder="Ej.: El equipo ya fue asignado y visitará el lugar."
+              ></textarea>
               <button type="submit">Actualizar</button>
+            </form>
+
+            <section class="admin-seguimiento" aria-labelledby="seguimiento-titulo-<%= reporte.id %>">
+              <h4 id="seguimiento-titulo-<%= reporte.id %>">Seguimiento del caso</h4>
+              <% if (reporte.seguimientos && reporte.seguimientos.length > 0) { %>
+                <ol class="admin-seguimiento-lista">
+                  <% reporte.seguimientos.slice().reverse().forEach(function(seguimiento) { %>
+                    <li>
+                      <div class="admin-seguimiento-meta">
+                        <strong><%= seguimiento.autor %></strong>
+                        <span><%= seguimiento.estado %></span>
+                        <time datetime="<%= new Date(seguimiento.fecha).toISOString() %>">
+                          <%= new Date(seguimiento.fecha).toLocaleString("es-CO") %>
+                        </time>
+                      </div>
+                      <p><%= seguimiento.texto %></p>
+                    </li>
+                  <% }); %>
+                </ol>
+              <% } else { %>
+                <p class="admin-seguimiento-vacio">Aún no hay notas de seguimiento.</p>
+              <% } %>
+
+              <form
+                action="/admin/reportes/<%= reporte.id %>/seguimiento"
+                method="POST"
+                class="admin-seguimiento-form"
+              >
+                <label for="nota-seguimiento-<%= reporte.id %>">Agregar una nota</label>
+                <textarea
+                  id="nota-seguimiento-<%= reporte.id %>"
+                  name="nota"
+                  maxlength="1000"
+                  rows="3"
+                  required
+                  placeholder="Describe qué se ha hecho o cuál es el próximo paso."
+                ></textarea>
+                <button type="submit">Guardar seguimiento</button>
+              </form>
+            </section>
+
+            <form
+              action="/admin/reportes/<%= reporte.id %>/eliminar"
+              method="POST"
+              class="admin-eliminar-form"
+              onsubmit="return confirm('¿Eliminar permanentemente este caso y sus fotografías? Esta acción no se puede deshacer.');"
+            >
+              <input type="hidden" name="vista" value="<%= vistaArchivados ? 'archivados' : 'activos' %>" />
+              <button type="submit" class="admin-eliminar">Eliminar caso</button>
             </form>
           </article>
         <% }); %>
